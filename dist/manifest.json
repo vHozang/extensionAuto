@@ -12,6 +12,9 @@
   "host_permissions": [
     "https://admin.shopify.com/*"
   ],
+  "action": {
+    "default_title": "Shopify Safe Navigator"
+  },
   "background": {
     "service_worker": "service-worker-loader.js",
     "type": "module"

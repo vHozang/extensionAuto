@@ -13,6 +13,7 @@ describe('extension manifest', () => {
     expect(manifest.background).toEqual({ service_worker: 'src/background.ts', type: 'module' });
     expect(manifest.permissions).toEqual(['sidePanel', 'storage', 'tabs', 'scripting']);
     expect(manifest.host_permissions).toEqual(['https://admin.shopify.com/*']);
+    expect(manifest.action).toEqual({ default_title: 'Shopify Safe Navigator' });
     expect(manifest.externally_connectable).toBeUndefined();
   });
 

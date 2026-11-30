@@ -92,22 +92,32 @@ export async function handleMessage(
   }
 }
 
-if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
-  const chromeApi: BackgroundChromeApi = {
-    getTab: (tabId) => chrome.tabs.get(tabId),
-    sendToTab: (tabId, message) => chrome.tabs.sendMessage(tabId, message),
-    injectScript: async (tabId, file) => {
-      if (chrome.scripting?.executeScript) {
-        await chrome.scripting.executeScript({
-          target: { tabId },
-          files: [file],
-        });
-      }
-    },
-  };
-  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (message?.type !== 'EXECUTE_SAFE_NAVIGATION') return false;
-    void handleMessage(message, chromeApi).then(sendResponse);
-    return true;
-  });
+if (typeof chrome !== 'undefined') {
+  if (chrome.sidePanel?.setPanelBehavior) {
+    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  }
+  if (chrome.runtime?.onInstalled) {
+    chrome.runtime.onInstalled.addListener(() => {
+      chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })?.catch?.(() => {});
+    });
+  }
+  if (chrome.runtime?.onMessage) {
+    const chromeApi: BackgroundChromeApi = {
+      getTab: (tabId) => chrome.tabs.get(tabId),
+      sendToTab: (tabId, message) => chrome.tabs.sendMessage(tabId, message),
+      injectScript: async (tabId, file) => {
+        if (chrome.scripting?.executeScript) {
+          await chrome.scripting.executeScript({
+            target: { tabId },
+            files: [file],
+          });
+        }
+      },
+    };
+    chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (message?.type !== 'EXECUTE_SAFE_NAVIGATION') return false;
+      void handleMessage(message, chromeApi).then(sendResponse);
+      return true;
+    });
+  }
 }
