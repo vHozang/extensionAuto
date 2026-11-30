@@ -36,7 +36,7 @@ const BLOCKED_ROUTE_PARTS = new Set([
   'save',
   'submit',
 ]);
-const BLOCKED_LABEL = /\b(save|submit|delete|remove|add|create|buy|subscribe|upgrade|billing|payment|checkout|plan|users?|apps?|domains?)\b/i;
+export const BLOCKED_LABEL = /\b(save|submit|delete|remove|add|create|buy|subscribe|upgrade|billing|payment|checkout|plan|users?|apps?|domains?)\b/i;
 
 export function parseShopifyAdminUrl(rawUrl: string): ShopifyLocation | null {
   try {

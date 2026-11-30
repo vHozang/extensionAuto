@@ -1,4 +1,4 @@
-import { canonicalizeNavigationHref, classifyNavigationTarget } from '../shared/policy';
+import { BLOCKED_LABEL, canonicalizeNavigationHref, classifyNavigationTarget } from '../shared/policy';
 import type { NavigationResult, PlannedRoute, SafeTarget } from '../shared/types';
 
 export type NavigationCandidate = SafeTarget & { element: HTMLAnchorElement };
@@ -95,19 +95,41 @@ export function discoverChildRoutes(
     canonicalizeNavigationHref(anchor.getAttribute('href') ?? '', currentUrl) === mainCanonical,
   );
   if (!mainAnchor) return [];
-  const group = mainAnchor.parentElement;
-  if (!group) return [];
-  const mainPath = new URL(mainCanonical).pathname.replace(/\/+$/, '');
-  const children = Array.from(group.querySelectorAll<HTMLAnchorElement>('a[href]')).flatMap((anchor) => {
+  const container =
+    mainAnchor.closest('li, [role="listitem"]') ??
+    mainAnchor.closest('.group') ??
+    mainAnchor.parentElement?.parentElement ??
+    mainAnchor.parentElement;
+  if (!container) return [];
+
+  const searchRoots: Element[] = [container];
+  const ariaId = mainAnchor.getAttribute('aria-controls') || mainAnchor.getAttribute('aria-owns');
+  if (ariaId) {
+    const el = document.getElementById(ariaId);
+    if (el) searchRoots.push(el);
+  }
+
+  const current = new URL(currentUrl);
+  const match = current.pathname.match(/^\/store\/([^/]+)/);
+  if (!match) return [];
+  const storeRoot = `/store/${match[1]}`;
+
+  const allFound = searchRoots.flatMap((root) => Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]')));
+  const children = allFound.flatMap((anchor) => {
     if (anchor === mainAnchor || !isEligibleAnchor(anchor)) return [];
     const href = canonicalizeNavigationHref(anchor.getAttribute('href') ?? '', currentUrl);
-    if (!href || excluded.has(href)) return [];
-    const path = new URL(href).pathname;
-    if (!path.startsWith(`${mainPath}/`)) return [];
-    const relative = path.match(/^\/store\/[^/]+\/(.+)$/)?.[1] ?? '';
+    if (!href || excluded.has(href) || href === mainCanonical) return [];
+    const url = new URL(href);
+    if (url.origin !== current.origin || !url.pathname.startsWith(`${storeRoot}/`)) return [];
+    const relative = url.pathname.slice(storeRoot.length).replace(/^\//, '');
+    if (!relative) return [];
+    if (relative === 'settings' || relative.startsWith('settings/')) return [];
+    if (relative === 'apps' || relative.startsWith('apps/')) return [];
+    const label = (anchor.textContent ?? '').trim();
+    if (BLOCKED_LABEL.test(label)) return [];
     const last = relative.split('/').at(-1)?.toLowerCase() ?? '';
     if (['create', 'add', 'new', 'delete', 'remove', 'buy', 'upgrade', 'save', 'submit'].includes(last)) return [];
-    return [{ href, label: anchor.textContent?.trim() || relative, routeKey: relative }];
+    return [{ href, label: label || relative, routeKey: relative }];
   });
   return Array.from(new Map(children.map((route) => [route.href, route])).values());
 }

@@ -89,6 +89,37 @@ describe('safe DOM navigation', () => {
     ]);
   });
 
+  it('discovers child routes in real Shopify Polaris navigation structure (e.g. Online Store themes with pages/preferences)', () => {
+    const doc = documentWith(`
+      <aside><nav aria-label="Primary">
+        <ul>
+          <li class="Polaris-Navigation__ListItem">
+            <div class="Polaris-Navigation__ItemWrapper">
+              <a href="/store/demo-shop/themes">Online Store</a>
+            </div>
+            <div class="Polaris-Navigation__SecondaryNavigation">
+              <ul>
+                <li><a href="/store/demo-shop/pages">Pages</a></li>
+                <li><a href="/store/demo-shop/preferences">Preferences</a></li>
+              </ul>
+            </div>
+          </li>
+          <li class="Polaris-Navigation__ListItem">
+            <a href="/store/demo-shop/products">Products</a>
+          </li>
+        </ul>
+      </nav></aside>
+    `);
+    const routes = discoverChildRoutes(
+      doc,
+      url,
+      'https://admin.shopify.com/store/demo-shop/themes',
+      ['https://admin.shopify.com/store/demo-shop/products'],
+    );
+    expect(routes.map((r) => r.routeKey)).toEqual(['pages', 'preferences']);
+    expect(routes.map((r) => r.label)).toEqual(['Pages', 'Preferences']);
+  });
+
   it('discovers only visible child navigation associated with the active main route', () => {
     const doc = documentWith(`
       <aside><nav aria-label="Primary">
