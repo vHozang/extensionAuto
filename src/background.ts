@@ -16,6 +16,7 @@ export interface ExecuteNavigationMessage {
 export interface BackgroundChromeApi {
   getTab(tabId: number): Promise<{ id?: number; url?: string } | undefined>;
   sendToTab(tabId: number, message: unknown): Promise<NavigationResult>;
+  injectScript?(tabId: number, file: string): Promise<void>;
 }
 
 function isMessage(value: unknown): value is ExecuteNavigationMessage {
@@ -69,6 +70,20 @@ export async function handleMessage(
       command: message.command,
     });
   } catch {
+    if (chromeApi.injectScript) {
+      try {
+        await chromeApi.injectScript(message.tabId, 'src/content/listener.js');
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        return await chromeApi.sendToTab(message.tabId, {
+          type: 'RUN_SAFE_NAVIGATION',
+          expectedStoreId: message.expectedStoreId,
+          previousHref: message.previousHref ?? null,
+          command: message.command,
+        });
+      } catch {
+        // Fall through to error
+      }
+    }
     return {
       ok: false,
       code: 'INJECTION_FAILED',
@@ -81,6 +96,14 @@ if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
   const chromeApi: BackgroundChromeApi = {
     getTab: (tabId) => chrome.tabs.get(tabId),
     sendToTab: (tabId, message) => chrome.tabs.sendMessage(tabId, message),
+    injectScript: async (tabId, file) => {
+      if (chrome.scripting?.executeScript) {
+        await chrome.scripting.executeScript({
+          target: { tabId },
+          files: [file],
+        });
+      }
+    },
   };
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type !== 'EXECUTE_SAFE_NAVIGATION') return false;

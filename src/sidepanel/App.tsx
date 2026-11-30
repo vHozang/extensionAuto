@@ -370,8 +370,21 @@ export function App({ adapter }: AppProps) {
   };
 
   const clearHistory = async () => {
-    await persist({ ...stateRef.current, history: [] });
+    const isError = stateRef.current.status === 'error';
+    const nextState = {
+      ...stateRef.current,
+      status: isError ? ('idle' as const) : stateRef.current.status,
+      history: [],
+    };
+    await persist(nextState);
     setAnnouncement('Đã xóa hoạt động gần đây');
+    const tab = stateRef.current.targetTabId
+      ? await adapter.getTabById(stateRef.current.targetTabId)
+      : await adapter.getActiveShopifyTab();
+    if (tab) {
+      const ok = await adapter.ping(tab);
+      setConnection(ok ? 'active' : 'error');
+    }
   };
 
   const remaining = state.nextRunAt === null ? INTERVAL_MS : Math.max(0, state.nextRunAt - now);
@@ -399,7 +412,7 @@ export function App({ adapter }: AppProps) {
             ? 'ACTIVE'
             : connection === 'connecting'
               ? 'ĐANG KẾT NỐI'
-              : connection === 'error' || state.status === 'error'
+              : connection === 'error'
                 ? 'LỖI'
                 : 'ĐÃ DỪNG'}
         </span>

@@ -5,7 +5,7 @@ export default defineManifest({
   name: 'Shopify Safe Navigator',
   version: '0.1.0',
   description: 'Visible, allowlisted navigation checks for an authorized Shopify Admin store.',
-  permissions: ['sidePanel', 'storage', 'tabs'],
+  permissions: ['sidePanel', 'storage', 'tabs', 'scripting'],
   host_permissions: ['https://admin.shopify.com/*'],
   background: {
     service_worker: 'src/background.ts',

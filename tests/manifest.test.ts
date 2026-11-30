@@ -11,7 +11,7 @@ describe('extension manifest', () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.side_panel?.default_path).toBe('src/sidepanel/index.html');
     expect(manifest.background).toEqual({ service_worker: 'src/background.ts', type: 'module' });
-    expect(manifest.permissions).toEqual(['sidePanel', 'storage', 'tabs']);
+    expect(manifest.permissions).toEqual(['sidePanel', 'storage', 'tabs', 'scripting']);
     expect(manifest.host_permissions).toEqual(['https://admin.shopify.com/*']);
     expect(manifest.externally_connectable).toBeUndefined();
   });

@@ -4,7 +4,15 @@ import { crx } from '@crxjs/vite-plugin';
 import manifest from './src/manifest';
 
 export default defineConfig({
-  plugins: [react(), crx({ manifest })],
+  plugins: [
+    react(),
+    crx({
+      manifest,
+      contentScripts: {
+        standaloneFiles: ['src/content/listener.ts'],
+      },
+    }),
+  ],
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],

@@ -6,7 +6,8 @@
   "permissions": [
     "sidePanel",
     "storage",
-    "tabs"
+    "tabs",
+    "scripting"
   ],
   "host_permissions": [
     "https://admin.shopify.com/*"
@@ -18,7 +19,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/listener.ts-loader-CevLUpNu.js"
+        "src/content/listener.js"
       ],
       "matches": [
         "https://admin.shopify.com/store/*"
@@ -28,17 +29,5 @@
   ],
   "side_panel": {
     "default_path": "src/sidepanel/index.html"
-  },
-  "web_accessible_resources": [
-    {
-      "matches": [
-        "https://admin.shopify.com/*"
-      ],
-      "resources": [
-        "assets/policy-Ck2ZMgZM.js",
-        "assets/listener.ts-B8DrU2rI.js"
-      ],
-      "use_dynamic_url": false
-    }
-  ]
+  }
 }
