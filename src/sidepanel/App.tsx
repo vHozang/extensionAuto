@@ -505,7 +505,15 @@ export function App({ adapter }: AppProps) {
         {state.history.length ? (
           <ol>{state.history.map((item) => (
             <li className={`history-item history-item--${item.kind}`} key={item.id}>
-              <time>{new Date(item.at).toLocaleTimeString('vi-VN', { hour12: false })}</time>
+              <time>
+                {new Date(item.at).toLocaleTimeString('vi-VN', {
+                  timeZone: 'Asia/Ho_Chi_Minh',
+                  hour12: false,
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}
+              </time>
               <span>
                 <strong>{item.label === 'Started' ? 'Đã bắt đầu' : item.label === 'Stopped' ? 'Đã dừng' : item.label}</strong>
                 {item.kind === 'error' && <small>{item.message}</small>}

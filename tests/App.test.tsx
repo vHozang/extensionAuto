@@ -241,6 +241,19 @@ describe('Side Panel App', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Không thể đọc/i);
   });
 
+  it('formats activity history timestamps in Hanoi timezone (Asia/Ho_Chi_Minh)', async () => {
+    const at = Date.parse('2026-11-30T01:15:30.000Z');
+    const running = {
+      ...runningSession(at),
+      history: [
+        { id: '1', at, kind: 'success' as const, label: 'Orders', message: 'https://admin.shopify.com/store/demo-shop/orders' },
+      ],
+    };
+    const chromeAdapter = adapter({ loadSession: vi.fn().mockResolvedValue(running) });
+    render(<App adapter={chromeAdapter} />);
+    expect(await screen.findByText('08:15:30')).toBeInTheDocument();
+  });
+
   it('does not resurrect cleared history when an in-flight navigation finishes', async () => {
     let finish!: (value: { ok: true; target: { href: string; label: string; routeKey: string } }) => void;
     const running = { ...runningSession(Date.now()), nextRunAt: Date.now() };
