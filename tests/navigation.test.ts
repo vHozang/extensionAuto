@@ -213,6 +213,21 @@ describe('safe DOM navigation', () => {
     expect(executePlannedNavigation(doc, url, 'https://admin.shopify.com/store/demo-shop/products')).toMatchObject({ ok: false });
   });
 
+  it('clicks Settings to reopen the Settings panel when a planned Settings route is targeted but page is outside Settings', () => {
+    const marketsUrl = 'https://admin.shopify.com/store/demo-shop/markets';
+    const doc = documentWith(`
+      <aside><nav aria-label="Primary">
+        <a href="/store/demo-shop/markets">Markets</a>
+        <a href="/store/demo-shop/settings">Settings</a>
+      </nav></aside>
+    `);
+    const settingsAnchor = doc.querySelector<HTMLAnchorElement>('a[href="/store/demo-shop/settings"]')!;
+    const click = vi.spyOn(settingsAnchor, 'click');
+    const result = executePlannedNavigation(doc, marketsUrl, 'https://admin.shopify.com/store/demo-shop/settings/billing');
+    expect(result).toMatchObject({ ok: false, code: 'TARGET_CHANGED', message: 'Opening Settings panel' });
+    expect(click).toHaveBeenCalledOnce();
+  });
+
   it('revalidates a candidate immediately before clicking', () => {
     const doc = documentWith('<nav><a href="/store/demo-shop/orders">Orders</a></nav>');
     const candidate = collectSafeCandidates(doc, url)[0];

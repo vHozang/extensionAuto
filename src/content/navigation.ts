@@ -166,10 +166,21 @@ export function executePlannedNavigation(
   const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>(
     'aside a[href], nav a[href], [role="navigation"] a[href], [class*="navigation" i] a[href], a[href]',
   ));
-  const element = anchors.find((anchor) => {
+  let element = anchors.find((anchor) => {
     if (!isEligibleAnchor(anchor)) return false;
     return canonicalizeNavigationHref(anchor.getAttribute('href') ?? '', currentUrl) === planned.href;
   });
+  if (!element && planned.pathname.startsWith(`/store/${currentStore}/settings/`)) {
+    const settingsAnchor = anchors.find((anchor) => {
+      if (!isEligibleAnchor(anchor)) return false;
+      const c = canonicalizeNavigationHref(anchor.getAttribute('href') ?? '', currentUrl);
+      return c === `${planned.origin}/store/${currentStore}/settings`;
+    });
+    if (settingsAnchor) {
+      settingsAnchor.click();
+      return { ok: false, code: 'TARGET_CHANGED', message: 'Opening Settings panel' };
+    }
+  }
   if (!element) return { ok: false, code: 'TARGET_CHANGED', message: 'Planned navigation target is unavailable' };
   element.click();
   const relative = planned.pathname.split(`/store/${currentStore}/`)[1] ?? '';

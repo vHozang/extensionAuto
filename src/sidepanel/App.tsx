@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createIdleState, recordResult, restoreSession, startSession, stopSession } from '../shared/state';
 import { INTERVAL_MS } from '../shared/types';
 import { advancePlan, beginChildPlan, initializeMainPlan, initializeSettingsPlan, markPending, nextPlannedAction } from '../shared/routePlan';
-import { canonicalizeNavigationHref } from '../shared/policy';
+import { canonicalizeNavigationHref, parseShopifyAdminUrl } from '../shared/policy';
 import type { SessionState } from '../shared/types';
 import type { ChromeAdapter, ShopifyTab } from './chrome';
 import { createScheduler } from './scheduler';
@@ -182,6 +182,21 @@ export function App({ adapter }: AppProps) {
           : storeHome;
 
       const live = await adapter.getTabById(current.targetTabId!);
+      if (routePlan.phase === 'settings' && action.kind === 'navigate') {
+        const livePath = live ? parseShopifyAdminUrl(live.url)?.path : null;
+        const inSettings = Boolean(livePath && (livePath === '/settings' || livePath.startsWith('/settings/')));
+        if (!inSettings) {
+          await sendWithReconnect(current, { kind: 'navigate', href: `${storeHome}/settings` }, generation);
+          if (generationRef.current !== generation || stateRef.current.status !== 'running') return;
+          for (let i = 0; i < 6; i += 1) {
+            const recheck = await adapter.getTabById(current.targetTabId!);
+            const p = recheck ? parseShopifyAdminUrl(recheck.url)?.path : null;
+            if (p && (p === '/settings' || p.startsWith('/settings/'))) break;
+            await new Promise((r) => setTimeout(r, 500));
+            if (generationRef.current !== generation || stateRef.current.status !== 'running') return;
+          }
+        }
+      }
       const currentHref = live ? canonicalizeNavigationHref(live.url, live.url) : null;
       const plannedHref = canonicalizeNavigationHref(href, current.targetUrl ?? storeHome);
       const settingsRedirectArrived = action.kind === 'open-settings' && Boolean(
@@ -213,6 +228,13 @@ export function App({ adapter }: AppProps) {
         if (!arrived) return;
       }
       if (!result.ok || !('target' in result)) {
+        if (routePlan.phase === 'settings' && 'code' in result && result.code === 'TARGET_CHANGED') {
+          const skippedPlan = advancePlan(routePlan, true);
+          const next = { ...current, routePlan: skippedPlan, nextRunAt: Date.now() + INTERVAL_MS };
+          await persist(next);
+          setAnnouncement('Bỏ qua tab Settings không khả dụng');
+          return;
+        }
         const failed = result.ok
           ? { ok: false as const, code: 'NO_SAFE_TARGET' as const, message: 'Navigation returned no target' }
           : result;
