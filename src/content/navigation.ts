@@ -46,28 +46,19 @@ export function collectSafeCandidates(
   });
 }
 
-export function discoverNavigationRoutes(
-  document: Document,
+function extractRoutesFromAnchors(
+  anchors: Iterable<HTMLAnchorElement>,
   currentUrl: string,
+  storeRoot: string,
   scope: 'main' | 'settings',
 ): PlannedRoute[] {
   const current = new URL(currentUrl);
-  const match = current.pathname.match(/^\/store\/([^/]+)/);
-  if (!match) return [];
-  const storeRoot = `/store/${match[1]}`;
-  const landmarks = Array.from(document.querySelectorAll<HTMLElement>('nav, [role="navigation"]'));
-  const ranked = landmarks.map((landmark) => {
-    const anchorCount = landmark.querySelectorAll('a[href]').length;
-    const sidebarBonus = landmark.closest('aside') ? 10_000 : 0;
-    return { landmark, score: sidebarBonus + anchorCount };
-  }).sort((a, b) => b.score - a.score);
-  const anchors = ranked[0]?.landmark.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [];
   const routes = Array.from(anchors).flatMap((element) => {
     if (!isEligibleAnchor(element)) return [];
     const canonical = canonicalizeNavigationHref(element.getAttribute('href') ?? '', currentUrl);
     if (!canonical) return [];
     const url = new URL(canonical);
-    if (url.origin !== current.origin || !url.pathname.startsWith(`${storeRoot}/`) && url.pathname !== storeRoot) return [];
+    if (url.origin !== current.origin || (!url.pathname.startsWith(`${storeRoot}/`) && url.pathname !== storeRoot)) return [];
     const relative = url.pathname.slice(storeRoot.length).replace(/^\//, '');
     const isSettings = relative === 'settings' || relative.startsWith('settings/');
     if (scope === 'main') {
@@ -79,6 +70,30 @@ export function discoverNavigationRoutes(
     return [{ href: url.href, label: (element.textContent ?? relative).trim(), routeKey: relative }];
   });
   return Array.from(new Map(routes.map((route) => [route.href, route])).values());
+}
+
+export function discoverNavigationRoutes(
+  document: Document,
+  currentUrl: string,
+  scope: 'main' | 'settings',
+): PlannedRoute[] {
+  const current = new URL(currentUrl);
+  const match = current.pathname.match(/^\/store\/([^/]+)/);
+  if (!match) return [];
+  const storeRoot = `/store/${match[1]}`;
+  const landmarkSelector =
+    'aside nav, nav, [role="navigation"], aside, [aria-label*="Setting" i], [class*="navigation" i], [class*="Navigation" i]';
+  const landmarks = Array.from(document.querySelectorAll<HTMLElement>(landmarkSelector));
+  const candidateLists = landmarks.map((landmark) => {
+    const routes = extractRoutesFromAnchors(landmark.querySelectorAll<HTMLAnchorElement>('a[href]'), currentUrl, storeRoot, scope);
+    const asideBonus = (scope === 'main' && landmark.closest('aside')) ? 100 : 0;
+    return { routes, score: routes.length * 10 + asideBonus };
+  }).sort((a, b) => b.score - a.score);
+
+  if (candidateLists[0]?.routes.length) {
+    return candidateLists[0].routes;
+  }
+  return extractRoutesFromAnchors(document.querySelectorAll<HTMLAnchorElement>('a[href]'), currentUrl, storeRoot, scope);
 }
 
 export function discoverChildRoutes(
@@ -148,7 +163,9 @@ export function executePlannedNavigation(
   if (planned.origin !== current.origin || !currentStore || plannedStore !== currentStore) {
     return { ok: false, code: 'TARGET_CHANGED', message: 'Planned navigation left the selected store' };
   }
-  const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav a[href], [role="navigation"] a[href]'));
+  const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>(
+    'aside a[href], nav a[href], [role="navigation"] a[href], [class*="navigation" i] a[href], a[href]',
+  ));
   const element = anchors.find((anchor) => {
     if (!isEligibleAnchor(anchor)) return false;
     return canonicalizeNavigationHref(anchor.getAttribute('href') ?? '', currentUrl) === planned.href;

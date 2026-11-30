@@ -184,6 +184,26 @@ describe('safe DOM navigation', () => {
     ]);
   });
 
+  it('discovers Settings routes when both the main sidebar and Settings secondary sidebar exist', () => {
+    const settingsUrl = 'https://admin.shopify.com/store/demo-shop/settings/general';
+    const doc = documentWith(`
+      <aside><nav aria-label="Primary">
+        <a href="/store/demo-shop">Home</a>
+        <a href="/store/demo-shop/orders">Orders</a>
+        <a href="/store/demo-shop/products">Products</a>
+        <a href="/store/demo-shop/settings">Settings</a>
+      </nav></aside>
+      <div class="Polaris-Navigation" aria-label="Settings navigation">
+        <a href="/store/demo-shop/settings/general">General</a>
+        <a href="/store/demo-shop/settings/plan">Plan</a>
+        <a href="/store/demo-shop/settings/billing">Billing</a>
+      </div>
+    `);
+    expect(discoverNavigationRoutes(doc, settingsUrl, 'settings').map((r) => r.routeKey)).toEqual([
+      'settings/general', 'settings/plan', 'settings/billing',
+    ]);
+  });
+
   it('executes only the exact planned visible navigation href', () => {
     const doc = documentWith('<nav><a href="/store/demo-shop/orders">Orders</a></nav>');
     const anchor = doc.querySelector('a')!;
