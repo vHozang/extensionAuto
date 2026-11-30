@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Shopify Safe Navigator",
+  "version": "0.1.0",
+  "description": "Visible, allowlisted navigation checks for an authorized Shopify Admin store.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://admin.shopify.com/*"
+  ],
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/listener.ts-loader-CevLUpNu.js"
+      ],
+      "matches": [
+        "https://admin.shopify.com/store/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://admin.shopify.com/*"
+      ],
+      "resources": [
+        "assets/policy-Ck2ZMgZM.js",
+        "assets/listener.ts-B8DrU2rI.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

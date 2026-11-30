@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T16:05:30+07:00",
+  "title": "Design System: Shopify Safe Navigator",
+  "extensions": {
+    "colorMeta": {
+      "action-cobalt": { "role": "primary", "displayName": "Action Cobalt", "canonical": "#174cc7", "tonalRamp": ["#0b225d", "#10317f", "#174cc7", "#2563eb", "#5b8df5", "#84adff", "#bed3ff", "#eef4ff"] },
+      "shell-ground": { "role": "neutral", "displayName": "Cool Shell Ground", "canonical": "#f4f7fb", "tonalRamp": ["#172033", "#344054", "#667085", "#98a2b3", "#d7deea", "#e4e9f1", "#f4f7fb", "#ffffff"] },
+      "success-green": { "role": "semantic", "displayName": "Safe Completion", "canonical": "#067647", "tonalRamp": ["#022c1b", "#034f30", "#067647", "#0e9f61", "#4fc88a", "#8ce0b2", "#c9f2dc", "#effbf5"] },
+      "error-red": { "role": "semantic", "displayName": "Stopped Error", "canonical": "#b42318", "tonalRamp": ["#4a0d08", "#7a1710", "#b42318", "#d92d20", "#ef6a60", "#f7a39d", "#fbd2cf", "#fff1f0"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Countdown", "purpose": "The next-action measurement only." },
+      "body": { "displayName": "Operational Body", "purpose": "Target identity, audit rows, and explanations." },
+      "label": { "displayName": "Control Label", "purpose": "Short uppercase state and region labels." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "elapsed-linear", "value": "transform 250ms linear", "purpose": "Shows elapsed time on the progress fill and marker; removed under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "panel-min", "value": "280px" },
+      { "name": "verified-panel", "value": "380px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Starts or refreshes the safe navigation session.",
+      "html": "<button class=\"ds-btn-primary\">Bắt đầu</button>",
+      "css": ".ds-btn-primary{width:100%;min-height:48px;border:0;border-radius:10px;background:#174cc7;color:#fff;font:750 14px ui-sans-serif,system-ui;}.ds-btn-primary:hover{background:#123da3}.ds-btn-primary:focus-visible{outline:3px solid #84adff;outline-offset:3px}"
+    },
+    {
+      "name": "Stop Action",
+      "kind": "button",
+      "refersTo": "button-stop",
+      "description": "Stops the pinned session without ambiguity.",
+      "html": "<button class=\"ds-btn-stop\">Dừng</button>",
+      "css": ".ds-btn-stop{width:100%;min-height:48px;border:0;border-radius:10px;background:#172033;color:#fff;font:750 14px ui-sans-serif,system-ui;}.ds-btn-stop:hover{background:#29364f}.ds-btn-stop:focus-visible{outline:3px solid #84adff;outline-offset:3px}"
+    },
+    {
+      "name": "Progress Rail",
+      "kind": "custom",
+      "description": "A transform-driven elapsed-time rail with a traveling marker.",
+      "html": "<div class=\"ds-progress\"><span></span><i></i></div>",
+      "css": ".ds-progress{position:relative;height:6px;border-radius:999px;background:#dce3ee}.ds-progress span{display:block;width:60%;height:100%;border-radius:inherit;background:#2563eb}.ds-progress i{position:absolute;left:60%;top:50%;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#174cc7;transform:translate(-50%,-50%)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Twenty-Second Rhythm",
+    "overview": "A restrained operational surface where time, action, target identity, safety, and audit history form one continuous rhythm.",
+    "keyCharacteristics": ["Dominant tabular countdown", "Transform-based progress marker", "Unboxed regions with crisp dividers", "Semantic outcome colors"],
+    "rules": [
+      { "name": "The Semantic Color Rule", "body": "Cobalt is action/running, green is completed-safe, gray is informational, and red is error-only.", "section": "colors" },
+      { "name": "The Measurement Rule", "body": "Every time value uses tabular numerals.", "section": "typography" }
+    ],
+    "dos": ["Do keep the 20-second rhythm, target identity, and Stop action visible.", "Do treat unknown controls and routes as unsafe."],
+    "donts": ["Don't add card stacks or decorative effects.", "Don't hide failure reasons from the audit history."]
+  }
+}

@@ -1,0 +1,24 @@
+- main [ref=f12e3] [box=0,0,380,820]:
+  - generic [ref=f12e4] [box=18,20,344,15]:
+    - paragraph [ref=f12e5] [box=18,20,104,15]: SAFE NAVIGATOR
+    - generic [ref=f12e6] [box=274,20,88,15]: ĐANG CHẠY
+  - region "Lần điều hướng tiếp theo" [ref=f12e8] [box=18,35,344,201]:
+    - generic "5 giây" [ref=f12e9] [box=18,79,344,69]: 00:05
+    - progressbar [ref=f12e10] [box=18,174,344,6]
+    - paragraph [ref=f12e12] [box=18,193,344,15]: lần điều hướng tiếp theo
+  - button "Dừng" [active] [ref=f12e13] [cursor=pointer] [box=18,236,344,48]
+  - region "Mục tiêu và bảo vệ" [ref=f12e14] [box=18,306,344,67]:
+    - generic [ref=f12e15] [box=18,321,253,37]:
+      - generic [ref=f12e16] [box=18,321,253,15]: Tab đích
+      - strong [ref=f12e17] [box=18,341,253,17]: My Store · Products
+    - generic [ref=f12e18] [box=285,321,77,37]:
+      - generic [ref=f12e19] [box=285,321,77,15]: Bảo vệ
+      - strong [ref=f12e20] [box=285,341,77,17]: Allowlist bật
+  - region "Hoạt động gần đây" [ref=f12e21] [box=18,373,344,423]:
+    - heading "Hoạt động gần đây" [level=2] [ref=f12e22] [box=18,395,344,15]
+    - list [ref=f12e23] [box=18,424,344,40]:
+      - listitem [ref=f12e24] [box=18,424,344,40]:
+        - time [ref=f12e25] [box=18,435,70,17]: 15:45:27
+        - generic [ref=f12e26] [box=96,435,238,17]: Started
+        - generic "info" [ref=f12e27] [box=342,435,20,17]: •
+  - status [ref=f12e28] [box=17,19,1,1]: Đang chạy
