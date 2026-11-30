@@ -50,14 +50,26 @@ export function App({ adapter }: AppProps) {
     generation = generationRef.current,
   ) => {
     let result = await adapter.executeNavigation(current, command);
+    if (result.ok) {
+      setConnection('active');
+      return result;
+    }
     for (
       let attempt = 0;
       !result.ok && (result.code === 'INJECTION_FAILED' || result.code === 'TARGET_CHANGED') && attempt < 9;
       attempt += 1
     ) {
+      setConnection('connecting');
       await new Promise((resolve) => setTimeout(resolve, 1_000));
       if (generationRef.current !== generation || stateRef.current.status !== 'running') return result;
       result = await adapter.executeNavigation(current, command);
+      if (result.ok) {
+        setConnection('active');
+        return result;
+      }
+    }
+    if (!result.ok) {
+      setConnection('error');
     }
     return result;
   }, [adapter]);
@@ -289,14 +301,19 @@ export function App({ adapter }: AppProps) {
 
   const start = async () => {
     setPending(true);
+    setConnection('connecting');
     try {
       const tab = await adapter.getActiveShopifyTab();
-      if (!tab) return;
+      if (!tab) {
+        setConnection('error');
+        return;
+      }
       setTargetTitle(tab.title);
       const base = startSession(stateRef.current, tab.id, tab.url, Date.now());
       stateRef.current = base;
       const discovered = await discoverWithReconnect(base, 'main');
       if (!discovered.ok || !('routes' in discovered)) {
+        setConnection('error');
         const message = discovered.ok ? 'Không tìm thấy đủ tab sidebar chính' : discovered.message;
         await persist(stopSession({ ...base, status: 'error' }, message, Date.now()));
         return;
@@ -305,11 +322,13 @@ export function App({ adapter }: AppProps) {
       try {
         next = { ...base, routePlan: initializeMainPlan(discovered.routes) };
       } catch {
+        setConnection('error');
         const message = 'Không tìm thấy đủ 5 tab sidebar chính';
         await persist(stopSession({ ...base, status: 'error' }, message, Date.now()));
         setAnnouncement(message);
         return;
       }
+      setConnection('active');
       const saved = await persist(next);
       if (saved) setAnnouncement('Đang chạy lượt sidebar chính');
     } finally {
@@ -422,7 +441,32 @@ export function App({ adapter }: AppProps) {
       </section>
 
       <section className="history" aria-labelledby="history-title">
-        <h2 id="history-title">Hoạt động gần đây</h2>
+        <div className="history-header">
+          <h2 id="history-title">Hoạt động gần đây</h2>
+          <button
+            className="clear-history-icon-btn"
+            disabled={!state.history.length}
+            onClick={clearHistory}
+            title="Xóa hoạt động gần đây"
+            aria-label="Xóa hoạt động gần đây"
+            type="button"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
         {state.history.length ? (
           <ol>{state.history.map((item) => (
             <li className={`history-item history-item--${item.kind}`} key={item.id}>
@@ -435,14 +479,6 @@ export function App({ adapter }: AppProps) {
             </li>
           ))}</ol>
         ) : <p className="empty">Chưa có thao tác nào.</p>}
-        <button
-          className="clear-history"
-          disabled={!state.history.length}
-          onClick={clearHistory}
-          type="button"
-        >
-          Xóa hoạt động gần đây
-        </button>
       </section>
 
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
