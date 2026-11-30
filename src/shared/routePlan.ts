@@ -59,9 +59,8 @@ export function initializeSettingsPlan(
 export function beginChildPlan(
   plan: RoutePlan,
   children: PlannedRoute[],
-  random: () => number = Math.random,
 ): RoutePlan {
-  const childRemaining = shuffleWithoutReplacement(unique(children), random);
+  const childRemaining = unique(children);
   if (!childRemaining.length) {
     return {
       ...plan,

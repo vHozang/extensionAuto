@@ -67,7 +67,7 @@ describe('non-repeating route plan', () => {
     expect(plan.activeMain).toEqual(firstMain.kind === 'navigate' ? firstMain.route : null);
     expect(nextPlannedAction(plan)).toEqual({ kind: 'discover-children', main: plan.activeMain });
 
-    plan = beginChildPlan(plan, [route('orders/all'), route('orders/drafts')], () => 0);
+    plan = beginChildPlan(plan, [route('orders/all'), route('orders/drafts')]);
     expect(plan.childRemaining).toHaveLength(2);
     const childOne = nextPlannedAction(plan);
     plan = advancePlan(markPending(plan, childOne), true);
@@ -85,6 +85,21 @@ describe('non-repeating route plan', () => {
     plan = beginChildPlan(plan, []);
     expect(plan.phase).toBe('main');
     expect(plan.remaining).toHaveLength(4);
+  });
+
+  it('preserves top-to-bottom order for child navigation routes without shuffling', () => {
+    let plan = initializeMainPlan(main, () => 0);
+    plan = advancePlan(markPending(plan, nextPlannedAction(plan)), true);
+    plan = beginChildPlan(plan, [
+      route('themes/pages'),
+      route('themes/navigation'),
+      route('themes/preferences'),
+    ]);
+    expect(plan.childRemaining.map((r) => r.routeKey)).toEqual([
+      'themes/pages',
+      'themes/navigation',
+      'themes/preferences',
+    ]);
   });
 
   it('persists an exact pending action before dispatch and clears it on success', () => {
